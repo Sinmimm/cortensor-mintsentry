@@ -99,7 +99,11 @@ for the recorded outputs).
   the SDK) already takes **381.8 s** — and it returned valid JSON with weak
   reasoning (proposed CAUTION where the guardrails say SAFE; see
   `runs/judge-repro-05b-output.json`). An SDK-framed turn (~2,000 tokens,
-  ≥2 sequential calls) is far beyond the 5-minute bar. Measured numbers:
+  ≥2 sequential calls) is far beyond the 5-minute bar — and the one full
+  SDK Judge turn attempted on 0.5b (WBNB, timeout 2,400 s) failed after
+  ~22 min / 3 LLM calls with `AgentOutputValidationError`: the model echoed
+  the facts back instead of emitting the proposal schema (timeline:
+  `runs/gate1-05b-wbnb-summary.json`). Measured numbers:
   `docs/WHAT-WE-LEARNED.md` + `runs/judge-repro-05b-output.json`.
   **The demo therefore runs on a hosted free-tier provider** (OpenRouter or
   Groq) once a key is set in the environment — the code path is identical,

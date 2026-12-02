@@ -51,7 +51,12 @@ inference is too slow for a live Judge turn — qwen2.5:1.5b decodes
 direct Judge call (927 input tokens) already takes **381.8 s** and an
 SDK-framed turn (~2,000 tokens, ≥2 sequential calls) takes far longer than
 the 5-minute bar we set. The 0.5b call did return valid structured JSON —
-and its reasoning was weak in an instructive way (see below).
+and its reasoning was weak in an instructive way (see below). A full SDK
+Judge turn on 0.5b was also attempted (WBNB, timeout 2,400 s): 3 sequential
+LLM calls over ~22 minutes, then failure with `AgentOutputValidationError`
+— the model echoed the facts back instead of emitting the proposal schema
+(`runs/gate1-05b-wbnb-summary.json`). So the local path fails on speed
+*and* on structured-output shape through the SDK.
 
 The intended live path is a hosted free-tier provider, which the code
 already supports with no changes (`--provider openrouter|groq`, or

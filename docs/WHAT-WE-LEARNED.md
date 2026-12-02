@@ -42,6 +42,20 @@ agents would cut prefill by an order of magnitude and make small local
 models usable. The `num_predict` cap works as documented (verified: cap 5
 → `eval_count: 5`, `done_reason: length`).
 
+**The full SDK Judge turn on 0.5b failed on output shape, not just speed.**
+WBNB, 2 Dec 2026, timeout 2,400 s: facts in 4.81 s, then 3 sequential LLM
+calls (17:45, 17:53, 18:00 — each 200 OK), and after ~22 min the turn died
+with `AgentOutputValidationError`: the model echoed the facts dict back
+(`{'match': 'match', 'creat...3bc095c', 'error': None}`) instead of
+emitting an `AuditProposal` with `verdict`/`score`. No report was written,
+exit code 1 (full timeline: `runs/gate1-05b-wbnb-summary.json`). The same
+model *did* emit valid JSON when called directly via Ollama `/api/chat`
+with `format: schema` — so the gap is the SDK's unconstrained output path,
+confirming Go-Live Gate finding #4 on 0.1.24 with a new, smaller model:
+schema-in-instructions is not enforcement, and a small model that cannot
+be constrained will echo its input. A `format`/grammar constraint passed
+through to the provider would fix this class of failure.
+
 ## 5. Timeouts must match, and config keys must be exact
 
 - Provider timeout (default 60 s) must equal the turn timeout, or the

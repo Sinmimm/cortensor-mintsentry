@@ -50,11 +50,18 @@ that did not happen — construction-only probes say so explicitly in
    qwen2.5:1.5b: decode ~0.3–0.47 tok/s; one Judge turn needs ≥2 sequential
    LLM calls × ~16 min; a full end-to-end run ~50–60 min and fragile against
    service restarts (2 of 5 attempts died on restarts). qwen2.5:0.5b:
-   decode ~1.18 tok/s, prompt-eval ~2.3 tok/s on a 7-token prompt — so a
+   decode ~1.52 tok/s, prompt-eval ~2.8 tok/s on a 927-token Judge prompt — so a
    ~2,000-token SDK turn still needs ~15 min of prefill alone. See
    `docs/WHAT-WE-LEARNED.md` for the full numbers. This is a measurement,
    not a complaint: the same code runs unchanged on a hosted free-tier
    provider (`--provider openrouter|groq`).
+7. **The 0.5b model also fails the SDK turn on output shape.** Full Judge
+   turn (WBNB, timeout 2,400 s): 3 sequential LLM calls over ~22 min, then
+   `AgentOutputValidationError` — the model echoed the facts dict instead
+   of emitting the `AuditProposal` schema. The same model emits valid JSON
+   via direct Ollama `/api/chat` with `format: schema`, so the gap is the
+   SDK's unconstrained output path (confirms Go-Live Gate finding #4 on
+   0.1.24). Timeline: `runs/gate1-05b-wbnb-summary.json`.
 
 ## Confirmations of Go-Live Gate findings (0.1.24, new evidence)
 
