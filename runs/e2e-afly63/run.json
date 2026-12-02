@@ -1,0 +1,14 @@
+{
+  "address": "0xcee4d4711fce7d6d0d77e61c7a407f8ddfd4d1d3",
+  "hard_rule": "H1-unverified",
+  "judge_proposal": null,
+  "model": null,
+  "model_vs_rule_delta": null,
+  "offline": true,
+  "out_dir": "runs/e2e-afly63",
+  "provider": null,
+  "run_id": "13afdece8925",
+  "score": 0,
+  "seconds": 0.0,
+  "verdict": "REJECT"
+}

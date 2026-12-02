@@ -1,0 +1,32 @@
+{
+  "abi_function_count": 0,
+  "address": "0xcee4d4711fce7d6d0d77e61c7a407f8ddfd4d1d3",
+  "chain_id": 56,
+  "claim": "free mint",
+  "collect_seconds": 0.99,
+  "collected_at_utc": "2026-12-02T10:56:36Z",
+  "controls": [],
+  "mintradar": {
+    "checked": false,
+    "error": null,
+    "findings": [],
+    "http_status": 404,
+    "label": "not_checked",
+    "privileged_functions": [],
+    "source": "https://datt.my/data/kontrak/0xcee4d4711fce7d6d0d77e61c7a407f8ddfd4d1d3.json"
+  },
+  "onchain": {
+    "errors": [],
+    "reads": {},
+    "rpc_url": null
+  },
+  "sourcify": {
+    "contract_name": null,
+    "creation_match": null,
+    "error": "HTTP 404",
+    "match": null,
+    "runtime_match": null,
+    "source": "https://sourcify.dev/server/v2/contract/56/0xcee4d4711fce7d6d0d77e61c7a407f8ddfd4d1d3",
+    "verified_at": null
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "address": "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c",
+  "hard_rule": null,
+  "judge_proposal": null,
+  "model": null,
+  "model_vs_rule_delta": null,
+  "offline": true,
+  "out_dir": "runs/demo-wbnb",
+  "provider": null,
+  "run_id": "c2b866b13eb8",
+  "score": 6,
+  "seconds": 0.0,
+  "verdict": "SAFE"
+}

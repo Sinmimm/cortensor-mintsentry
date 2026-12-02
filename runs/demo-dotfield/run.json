@@ -1,0 +1,14 @@
+{
+  "address": "0xffc521d504f20bd7bcd0871b9b39ba9501f5db2c",
+  "hard_rule": null,
+  "judge_proposal": null,
+  "model": null,
+  "model_vs_rule_delta": null,
+  "offline": true,
+  "out_dir": "runs/demo-dotfield",
+  "provider": null,
+  "run_id": "d786aed91193",
+  "score": 3,
+  "seconds": 0.01,
+  "verdict": "CAUTION"
+}

@@ -1,0 +1,83 @@
+# What We Learned — MintSentry (OpenMinion 0.1.24)
+
+## 1. Name-based classification lies; modifier-aware classification works
+
+WBNB's `withdraw()` looks like an owner drain by name — but the source proves
+it is user-facing (`msg.sender.transfer`, zero `onlyOwner` hits). Boarding's
+`withdrawLP()` has no `onlyOwner` yet is restricted to an immutable PAYEE
+(`if (msg.sender != PAYEE)`). TRIFORGE's `finalize()` is operator-only via an
+`if (msg.sender != operator)` guard. **Lesson: classify privileged functions
+by modifier + guard clauses in source, never by name alone.** This is the
+single most valuable correctness finding in the build — it changed three
+verdicts.
+
+## 2. A "free mint" can be paid — check the price on-chain
+
+Boarding was circulating as a free mint. `mintPrice()` on-chain reads
+0.003 BNB. The H2 hard rule (claimed free + on-chain price > 0 → REJECT)
+caught a real, live mislabel — not a hypothetical. Any auditor that trusts
+the claim instead of the getter is wrong by construction.
+
+## 3. Keccak tables: verify selectors against `cast sig`, not against your own code
+
+Our first pure-Python Keccak used an inverse Pi permutation table; `owner()`
+came out as `0xa79dad48` instead of `0x8da5cb5b` and every `eth_call`
+returned nothing. The bug was invisible until a cross-check against an
+independent tool. **Lesson: every crypto primitive needs an external
+golden test vector, checked in CI** (`tests/test_keccak.py` now does this).
+
+## 4. Local CPU inference: measured, not viable for a live turn (this VM)
+
+| Model | Decode | Prompt-eval | One Judge turn (SDK, ≥2 calls) |
+|---|---|---|---|
+| qwen2.5:1.5b Q4_K_M | ~0.3–0.47 tok/s | — | ≥2 × ~16 min; full run ~50–60 min; 0/5 attempts completed (2 killed by service restarts) |
+| qwen2.5:0.5b Q4_K_M | **1.18 tok/s** (40 tok / 33.8 s eval) | **2.3 tok/s** (7-token prompt) | Direct Judge repro (bypassing SDK): see `runs/judge-repro-05b-output.json` — prefill of a ~2,000-token SDK turn alone would take ~15 min at this prompt-eval rate |
+
+The 0.5b model is ~3× faster at decode than the 1.5b, but prompt-eval —
+not decode — dominates a Judge turn, because the SDK wraps the call in
+~2,000 tokens of framing. Shrinking the model does not fix the bottleneck.
+**Product feedback for OpenMinion:** a "minimal turn" mode that skips the
+memory-extractor round trip and the 8 built-in tools for `output_type`-only
+agents would cut prefill by an order of magnitude and make small local
+models usable. The `num_predict` cap works as documented (verified: cap 5
+→ `eval_count: 5`, `done_reason: length`).
+
+## 5. Timeouts must match, and config keys must be exact
+
+- Provider timeout (default 60 s) must equal the turn timeout, or the
+  provider aborts mid-turn and the SDK retries into the same wall.
+- The provider block lives under `"providers"`, not `"models"` — patching
+  the wrong key fails silently. A config schema validator that warns on
+  unknown top-level keys would have saved two 20-minute attempts.
+- `httpx` in the SDK (`trust_env=True`) chokes on a `NO_PROXY` value
+  containing a bracketed IPv6 literal (`[::1]`) — sanitize it before the
+  SDK builds its client.
+
+## 6. The daemon is healthy; its starter is impatient
+
+Cold start of `openminiond` takes ~40 s on a small VM. The `daemon start`
+wrapper treats that as failure and kills a healthy process. Poll `/health`
+instead of trusting the wrapper's exit code.
+
+## 7. Portal access is a coordination problem, not a code problem
+
+The Cortensor Portal endpoint is alive and fast (401 in ~1–3 s without a
+key), and the SDK already wires `cortensor-portal` → `https://api.cortensor.app/v1`
+with model `oss-20b`. But there is **no public signup page** for
+`CORTENSOR_API_KEY` anywhere in the docs, the hackathon page, or search
+results; the hackathon page says to join Discord "for announcements,
+questions, and access coordination" and that Portal is optional for
+qualification. **Feedback:** a self-serve key page (even waitlisted) would
+let every builder actually test the hosted path the hackathon encourages.
+Details: `research/portal-attempts.md`.
+
+## 8. The design that survived: model proposes, rules decide
+
+Every shortcut we considered — letting the Judge set the verdict, trusting
+the "free mint" claim, classifying by function name — produced a wrong
+answer on real data at least once. The architecture that survived is the
+boring one: deterministic facts, a model that only reasons over those facts,
+deterministic guardrails with the final word, and a human approval in front
+of anything that writes. That is also what makes the agent provider-swappable:
+the model is the least trusted part, so OpenRouter, Groq, Portal, or a local
+model can be swapped with one flag.

@@ -1,0 +1,42 @@
+{
+  "abi_function_count": 44,
+  "address": "0x3dbd64f8b210ff192a3769a4d71454ca130b8431",
+  "chain_id": 56,
+  "claim": "free mint",
+  "collect_seconds": 1.41,
+  "collected_at_utc": "2026-12-02T10:56:37Z",
+  "controls": [
+    {
+      "access": "fixed",
+      "evidence": "msg.sender != operator (restricted to fixed address)",
+      "function": "finalize",
+      "kind": "finalize"
+    }
+  ],
+  "mintradar": {
+    "checked": false,
+    "error": null,
+    "findings": [],
+    "http_status": 404,
+    "label": "not_checked",
+    "privileged_functions": [],
+    "source": "https://datt.my/data/kontrak/0x3dbd64f8b210ff192a3769a4d71454ca130b8431.json"
+  },
+  "onchain": {
+    "errors": [],
+    "reads": {
+      "owner": "0x0e53f1503ce09fa471e5db929473db8347822b5a",
+      "totalMinted": 20
+    },
+    "rpc_url": "https://bsc-dataseed1.bnbchain.org"
+  },
+  "sourcify": {
+    "contract_name": null,
+    "creation_match": "exact_match",
+    "error": null,
+    "match": "exact_match",
+    "runtime_match": "exact_match",
+    "source": "https://sourcify.dev/server/v2/contract/56/0x3dbd64f8b210ff192a3769a4d71454ca130b8431",
+    "verified_at": "2026-11-25T01:03:17Z"
+  }
+}

@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Ollama models + binaries (large, local-only; see README for setup)
+ollama/
+*.gguf
+
+# OpenMinion runtime state (per-run, contains local DBs)
+.openminion/
+runs/*/.openminion-home/
+runs/gate1-*/
+*.log
+
+# Secrets — NEVER commit
+.env
+*.env
+*.key
+*.pem
+*api_key*
+*API_KEY*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
