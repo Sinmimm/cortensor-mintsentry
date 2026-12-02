@@ -1,0 +1,8 @@
+{
+  "elapsed_seconds": 381.8,
+  "eval_count": 71,
+  "eval_duration_s": 46.734536168,
+  "prompt_eval_count": 927,
+  "done_reason": "stop",
+  "content": "{\"verdict\": \"CAUTION\", \"score\": 6, \"reasons\": [\"Contract name not specified.\", \"Creation match is not 'match'.\"], \"evidence\": [], \"next_steps\": [], \"confidence\": \"medium\"}\n  \t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+}

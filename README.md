@@ -93,9 +93,13 @@ for the recorded outputs).
   a live provider). Details: `docs/BUILDING-BLOCKS-TESTED.md`.
 - **Local CPU inference is NOT viable for a live Judge turn on this VM**
   (1.5 shared cores): qwen2.5:1.5b decodes ~0.3–0.47 tok/s and one Judge turn
-  needs ≥2 sequential LLM calls × ~16 min; qwen2.5:0.5b decodes ~1.18 tok/s
-  but prompt-eval is ~2.3 tok/s, so a ~2,000-token SDK turn still needs
-  ~15 min of prefill alone. Measured numbers:
+  needs ≥2 sequential LLM calls × ~16 min; qwen2.5:0.5b, measured 2 Dec
+  2026, decodes **1.52 tok/s** (71 tokens / 46.7 s) but prompt-evaluates at
+  **~2.8 tok/s**, so a single direct Judge call (927 input tokens, bypassing
+  the SDK) already takes **381.8 s** — and it returned valid JSON with weak
+  reasoning (proposed CAUTION where the guardrails say SAFE; see
+  `runs/judge-repro-05b-output.json`). An SDK-framed turn (~2,000 tokens,
+  ≥2 sequential calls) is far beyond the 5-minute bar. Measured numbers:
   `docs/WHAT-WE-LEARNED.md` + `runs/judge-repro-05b-output.json`.
   **The demo therefore runs on a hosted free-tier provider** (OpenRouter or
   Groq) once a key is set in the environment — the code path is identical,

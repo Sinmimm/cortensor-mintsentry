@@ -31,7 +31,7 @@ golden test vector, checked in CI** (`tests/test_keccak.py` now does this).
 | Model | Decode | Prompt-eval | One Judge turn (SDK, ≥2 calls) |
 |---|---|---|---|
 | qwen2.5:1.5b Q4_K_M | ~0.3–0.47 tok/s | — | ≥2 × ~16 min; full run ~50–60 min; 0/5 attempts completed (2 killed by service restarts) |
-| qwen2.5:0.5b Q4_K_M | **1.18 tok/s** (40 tok / 33.8 s eval) | **2.3 tok/s** (7-token prompt) | Direct Judge repro (bypassing SDK): see `runs/judge-repro-05b-output.json` — prefill of a ~2,000-token SDK turn alone would take ~15 min at this prompt-eval rate |
+| qwen2.5:0.5b Q4_K_M | **1.52 tok/s** (71 tok / 46.7 s eval) | **~2.8 tok/s** (927-token Judge prompt: ~335 s prefill of a 381.8 s call) | Direct Judge call (bypassing SDK): **381.8 s**, valid JSON, weak reasoning (CAUTION vs guardrail SAFE — see §8 below). SDK turn (~2,000 tokens, ≥2 calls): far beyond the 5-min bar — NOT viable |
 
 The 0.5b model is ~3× faster at decode than the 1.5b, but prompt-eval —
 not decode — dominates a Judge turn, because the SDK wraps the call in
@@ -80,4 +80,9 @@ boring one: deterministic facts, a model that only reasons over those facts,
 deterministic guardrails with the final word, and a human approval in front
 of anything that writes. That is also what makes the agent provider-swappable:
 the model is the least trusted part, so OpenRouter, Groq, Portal, or a local
-model can be swapped with one flag.
+model can be swapped with one flag. The clearest proof came from the 0.5b
+model itself: its one valid Judge answer proposed **CAUTION** where the
+guardrails say **SAFE 6/8**, on a factually wrong reason ("Creation match is
+not 'match'" — the facts say creation match *is* `match`) and with empty
+evidence. The delta was recorded as `model_vs_rule_delta`, and the user
+still got SAFE.
